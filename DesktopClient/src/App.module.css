@@ -24,6 +24,57 @@
   font: inherit;
 }
 
+.sidebar select,
+.appScreen select,
+.mainContent select {
+  appearance: none;
+  padding-right: 24px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 13px) 50%,
+    calc(100% - 9px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+}
+
+select option {
+  color: var(--ink);
+  background: var(--panel);
+}
+
+@supports (appearance: base-select) {
+  .sidebar select,
+  .appScreen select,
+  .mainContent select {
+    appearance: base-select;
+    padding-right: 24px;
+  }
+
+  .sidebar select::picker-icon,
+  .appScreen select::picker-icon,
+  .mainContent select::picker-icon {
+    display: none;
+  }
+
+  .sidebar select::picker(select),
+  .appScreen select::picker(select),
+  .mainContent select::picker(select) {
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+  }
+
+  select option {
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+}
+
 .sidebar button:hover,
 .appScreen button:hover,
 .mainContent button:hover {
@@ -80,6 +131,10 @@
 
 .selectButtons button {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   padding: 4px 6px;
   font-size: 12px;
   white-space: nowrap;
@@ -348,8 +403,16 @@
 }
 
 .metricPair .tile label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
   white-space: nowrap;
+}
+
+.metricPair .tile label input {
+  flex: none;
+  margin: 0;
 }
 
 .detailCharts {
@@ -389,6 +452,10 @@
 .calendarCard {
   flex: none;
   overflow: hidden;
+}
+
+.calendarCard > small {
+  display: block;
 }
 
 .weekdayCard {

@@ -184,19 +184,7 @@ export const Sidebar = memo(function Sidebar(props: Props) {
               onChange={() => toggleFolder(folder)}
             />
           )}
-          <svg
-            className={styles.folderIcon}
-            width="14"
-            height="12"
-            viewBox="0 0 14 12"
-            aria-hidden="true"
-            style={{ color: folder.color }}
-          >
-            <path
-              d="M0 1.5A1.5 1.5 0 0 1 1.5 0H5l1.5 2H12.5A1.5 1.5 0 0 1 14 3.5v7A1.5 1.5 0 0 1 12.5 12h-11A1.5 1.5 0 0 1 0 10.5z"
-              fill="currentColor"
-            />
-          </svg>
+          <FolderIcon color={folder.color} />
           {renameId === folder.id ? (
             <input
               className={styles.renameInput}
@@ -294,7 +282,9 @@ export const Sidebar = memo(function Sidebar(props: Props) {
       {screen !== "app" && (
         <div className={styles.selectButtons}>
           <button type="button" title="Check or uncheck all apps with an active checkbox" onClick={selectApps}>Select All Apps</button>
-          <button type="button" title="Turn all folders on or off" onClick={selectFolders}>Select All ▰</button>
+          <button type="button" title="Turn all folders on or off" onClick={selectFolders}>
+            Select All <FolderIcon />
+          </button>
         </div>
       )}
       <div
@@ -310,6 +300,24 @@ export const Sidebar = memo(function Sidebar(props: Props) {
     </aside>
   );
 });
+
+function FolderIcon({ color }: { color?: string }) {
+  return (
+    <svg
+      className={styles.folderIcon}
+      width="14"
+      height="12"
+      viewBox="0 0 14 12"
+      aria-hidden="true"
+      style={color ? { color } : undefined}
+    >
+      <path
+        d="M0 1.5A1.5 1.5 0 0 1 1.5 0H5l1.5 2H12.5A1.5 1.5 0 0 1 14 3.5v7A1.5 1.5 0 0 1 12.5 12h-11A1.5 1.5 0 0 1 0 10.5z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
 
 function navigateDay(data: ClientStateDto, day: string | null, direction: -1 | 1, onOpenDay: (day: string) => void) {
   if (!day) return;
