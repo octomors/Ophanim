@@ -2,6 +2,7 @@ import type { ClientStateDto, FocusSegment } from "../api/types";
 import { dateRange, formatDate, formatDuration, months, titleWithoutAppSuffix, weekday, weekdays } from "../lib";
 import styles from "../App.module.css";
 import { memo } from "react";
+import { calendarCellSize } from "./calendarGeometry";
 import { useSize } from "./useSize";
 
 type AppProps = {
@@ -158,6 +159,7 @@ export const AppDetailScreen = memo(function AppDetailScreen({
         <section className={styles.calendarCard}>
           <small>Calendar</small>
           <Calendar
+            diameter={size}
             dates={calendar}
             values={perDay}
             color={entityColor}
@@ -231,12 +233,14 @@ function Tile({
 }
 
 function Calendar({
+  diameter,
   dates,
   values,
   color,
   max,
   onDay,
 }: {
+  diameter: number;
   dates: string[];
   values: Map<string, number>;
   color: string;
@@ -246,14 +250,14 @@ function Calendar({
   const startWeekday = dates.length ? weekday(dates[0]) : 0;
   const weeks = Math.ceil((dates.length + startWeekday) / 7);
   const side = 30;
-  const size = Math.max(3, Math.min(13, (220 - side) / Math.max(1, weeks)));
+  const cellSize = calendarCellSize(diameter, weeks);
   let previousMonth = -1;
   return (
-    <svg width={Math.max(160, side + weeks * size)} height={14 + 7 * size}>
+    <svg width={diameter} height={14 + 7 * cellSize}>
       {dates.map((date, index) => {
         const offset = index + startWeekday;
         const month = Number(date.slice(5, 7));
-        const x = side + Math.floor(offset / 7) * size;
+        const x = side + Math.floor(offset / 7) * cellSize;
         const value = values.get(date) ?? 0;
         const showMonth = month !== previousMonth && (offset % 7 < 3 || index === 0);
         if (showMonth) previousMonth = month;
@@ -263,9 +267,9 @@ function Calendar({
             <rect
               data-tip={`${formatDate(date)}: ${formatDuration(value)}`}
               x={x}
-              y={14 + offset % 7 * size}
-              width={Math.max(size - 1.2, 2)}
-              height={Math.max(size - 1.2, 2)}
+              y={14 + offset % 7 * cellSize}
+              width={Math.max(cellSize - 1.2, 2)}
+              height={Math.max(cellSize - 1.2, 2)}
               rx="1"
               fill={value ? color : "var(--gap)"}
               fillOpacity={value ? 0.2 + 0.8 * value / max : 1}
@@ -275,7 +279,7 @@ function Calendar({
         );
       })}
       {[1, 3, 5].map((index) => (
-        <text key={index} x="0" y={14 + index * size + Math.min(size, 10)}>{weekdays[index]}</text>
+        <text key={index} x="0" y={14 + index * cellSize + Math.min(cellSize, 10)}>{weekdays[index]}</text>
       ))}
     </svg>
   );

@@ -125,7 +125,8 @@ Three equal-width columns:
    - Ring: 24 sectors; opacity = 0.08 + 0.92 * (focus time in that hour over the span / max hour). Hour labels every 3 h
      around the ring, top label `00:00 / 24:00`. Tooltip: hour range and total.
    - Calendar (GitHub-style): columns = weeks, rows Sun..Sat with labels Mon/Wed/Fri, month labels on top,
-     cell opacity by that day's time, tooltip `dd.mm.yy: time`, click opens the day. Shows the last 371 days of the span.
+     cell size adapts to the ring diameter and week count (3–13 px), cell opacity by that day's time,
+     tooltip `dd.mm.yy: time`, click opens the day. Shows the last 371 days of the span.
    - By weekday: 7 bars Mon..Sun showing the **average** per weekday (honours "count unused days"), tooltip `Mon: avg 1h 20m on 6 days`.
 3. **Window titles**: title with the app suffix stripped (text after the last " - "), time and share, sorted by time.
 
