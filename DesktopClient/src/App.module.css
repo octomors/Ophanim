@@ -307,7 +307,7 @@
   min-height: 0;
   flex: 1;
   display: grid;
-  grid-template-columns: 300px max-content minmax(420px, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -353,6 +353,7 @@
 }
 
 .detailCharts {
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -362,7 +363,6 @@
 .ringCard {
   position: relative;
   flex: none;
-  height: calc(var(--ring-size, 160px) + 40px);
   overflow: hidden;
   padding: 8px 12px;
   border: 1px solid var(--line);
@@ -470,9 +470,5 @@
 @media (max-width: 1100px) {
   .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .appScreen {
-    grid-template-columns: minmax(240px, 1fr) max-content minmax(320px, 1.3fr);
   }
 }

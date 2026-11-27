@@ -116,23 +116,22 @@ Donut
 
 ## 7. App / folder screen
 
-Three columns:
+Three equal-width columns:
 1. Back button, name (36 px), exe or `Folder · N apps` (28 px), then two rows of tiles:
    Total + Max per day (opens that day); Average per day (with the "count unused days" checkbox; tooltip shows
    the divisor) + Avg/Max focus (opens the day of the longest focus).
-2. Column width equals the width of the 24 h ring. Top to bottom: **Hours of day** ring, **Calendar**,
-   **By weekday**. The ring is sized from available height; calendar and weekday card adapt to its width.
+2. **Hours of day** ring at the top, sized to use the available column width without widening the column.
+   **Calendar** takes only the height needed by its cells; **By weekday** fills the remaining height.
    - Ring: 24 sectors; opacity = 0.08 + 0.92 * (focus time in that hour over the span / max hour). Hour labels every 3 h
      around the ring, top label `00:00 / 24:00`. Tooltip: hour range and total.
    - Calendar (GitHub-style): columns = weeks, rows Sun..Sat with labels Mon/Wed/Fri, month labels on top,
      cell opacity by that day's time, tooltip `dd.mm.yy: time`, click opens the day. Shows the last 371 days of the span.
    - By weekday: 7 bars Mon..Sun showing the **average** per weekday (honours "count unused days"), tooltip `Mon: avg 1h 20m on 6 days`.
-3. Window titles (min 420 px, takes the free width): title with the app suffix stripped (text after the last " - "),
-   time and share, sorted by time.
+3. **Window titles**: title with the app suffix stripped (text after the last " - "), time and share, sorted by time.
 
 ## 8. States and not-in-scope
 
-- First run / no data: "Connect your logs" screen with folder picker, files and demo; drag-and-drop files supported.
+- First run / no data: "Connect your logs" screen; logs are loaded automatically from `%AppData%\Ophanim\DayLogs`.
 - Not in scope for v1: idle detection, DST handling, settings screen, raw-events table, rules by window title,
   app icons, day notes, period comparison, live updating (planned next), editing the daemon FilterPolicy.
 

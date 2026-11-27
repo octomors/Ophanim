@@ -32,7 +32,7 @@ export const AppDetailScreen = memo(function AppDetailScreen({
   const app = data.apps.find((item) => item.exe === entity);
   const folder = data.folders.find((item) => `f:${item.id}` === entity);
   const name = folder?.name ?? app?.name ?? entity;
-  const { ref, height } = useSize<HTMLDivElement>();
+  const { ref, width } = useSize<HTMLDivElement>();
   if (loading) {
     return (
       <div className={styles.appScreen}>
@@ -87,12 +87,7 @@ export const AppDetailScreen = memo(function AppDetailScreen({
   const maxHour = Math.max(1, ...hours);
   const maxDaySeconds = Math.max(1, ...perDay.values());
   const maxWeekday = Math.max(1, ...weekdayAverage);
-  const calendarDays = range.slice(-371);
-  const weeks = Math.ceil((calendarDays.length + (calendarDays.length ? weekday(calendarDays[0]) : 0)) / 7);
-  const available = Math.max(400, height - 24);
-  let ringSize = (available - 254 + 210 / Math.max(1, weeks)) / (1 + 7 / Math.max(1, weeks));
-  if ((ringSize - 30) / Math.max(1, weeks) > 13) ringSize = available - 345;
-  const size = Math.max(160, Math.min(420, Math.floor(ringSize)));
+  const size = Math.max(0, Math.floor(width - 26));
 
   return (
     <div className={styles.appScreen}>
@@ -133,7 +128,7 @@ export const AppDetailScreen = memo(function AppDetailScreen({
           />
         </div>
       </section>
-      <div ref={ref} className={styles.detailCharts} style={{ width: size + 24 }}>
+      <div ref={ref} className={styles.detailCharts}>
         <section className={styles.ringCard} style={{ height: size + 40 }}>
           <small>Hours of day</small>
           <svg viewBox="0 0 270 270" style={{ width: size, height: size }}>
