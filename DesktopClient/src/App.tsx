@@ -21,6 +21,7 @@ import { Sidebar } from "./components/Sidebar";
 import { DayTimeline, dayTotals } from "./charts/DayTimeline";
 import { AppDetailScreen, appScreenRange } from "./charts/DetailScreen";
 import { OverviewChart } from "./charts/OverviewChart";
+import { TitleBar } from "./app/TitleBar";
 import {
   dateRange,
   formatDate,
@@ -431,7 +432,12 @@ export default function App() {
   };
 
   if (loading) {
-    return <div className={styles.root}><div className={styles.empty}>Loading DayLogs…</div></div>;
+    return (
+      <div className={styles.root}>
+        <TitleBar />
+        <div className={styles.empty}>Loading DayLogs…</div>
+      </div>
+    );
   }
 
   return (
@@ -444,6 +450,7 @@ export default function App() {
       onPointerCancel={cancelPointerDrag}
       onClickCapture={onClickCapture}
     >
+      <TitleBar />
       <div className={styles.layout}>
         {data && (
           <Sidebar
