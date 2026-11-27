@@ -113,8 +113,7 @@ export const AppDetailScreen = memo(function AppDetailScreen({
           <Tile
             title="Average per day"
             value={formatDuration(average)}
-            detail={`over ${divisor} days (${perDay.size} active of ${range.length} in range)`}
-            tooltip={`Averaged over ${divisor} days (${perDay.size} active of ${range.length} in range)`}
+            tooltip={`Average calculated using ${divisor} days`}
             extra={
               <label>
                 <input

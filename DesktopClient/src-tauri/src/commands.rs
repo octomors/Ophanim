@@ -1,8 +1,4 @@
-use crate::{
-    AppState,
-    infra::{settings_store::FolderSetting, watcher::watch_folder},
-};
-use std::path::PathBuf;
+use crate::{AppState, infra::settings_store::FolderSetting};
 
 #[tauri::command]
 pub fn get_state(state: tauri::State<'_, AppState>) -> Result<crate::dto::ClientStateDto, String> {
@@ -19,76 +15,6 @@ pub fn get_state(state: tauri::State<'_, AppState>) -> Result<crate::dto::Client
         .lock()
         .map_err(|error| error.to_string())
         .map(|service| service.state())
-}
-
-#[tauri::command]
-pub fn load_folder(
-    path: String,
-    state: tauri::State<'_, AppState>,
-) -> Result<crate::dto::ClientStateDto, String> {
-    let path = PathBuf::from(path);
-    let mut service = state.service.lock().map_err(|error| error.to_string())?;
-    service.load_folder(&path)?;
-    let result = service.state();
-    drop(service);
-    let watcher = watch_folder(path, state.service.clone()).map_err(|error| error.to_string())?;
-    *state.watcher.lock().map_err(|error| error.to_string())? = Some(watcher);
-    Ok(result)
-}
-
-#[tauri::command]
-pub fn load_files(
-    files: Vec<(String, String)>,
-    state: tauri::State<'_, AppState>,
-) -> Result<crate::dto::ClientStateDto, String> {
-    let mut service = state.service.lock().map_err(|error| error.to_string())?;
-    service.load_files(files);
-    drop(service);
-    *state.watcher.lock().map_err(|error| error.to_string())? = None;
-    state
-        .service
-        .lock()
-        .map_err(|error| error.to_string())
-        .map(|service| service.state())
-}
-
-#[tauri::command]
-pub fn load_file_paths(
-    paths: Vec<String>,
-    state: tauri::State<'_, AppState>,
-) -> Result<crate::dto::ClientStateDto, String> {
-    let paths = paths.into_iter().map(PathBuf::from).collect();
-    let mut service = state.service.lock().map_err(|error| error.to_string())?;
-    service.load_file_paths(paths)?;
-    let result = service.state();
-    drop(service);
-    *state.watcher.lock().map_err(|error| error.to_string())? = None;
-    Ok(result)
-}
-
-#[tauri::command]
-pub fn load_demo(
-    text: String,
-    state: tauri::State<'_, AppState>,
-) -> Result<crate::dto::ClientStateDto, String> {
-    let mut service = state.service.lock().map_err(|error| error.to_string())?;
-    service.load_demo(&text);
-    let result = service.state();
-    drop(service);
-    *state.watcher.lock().map_err(|error| error.to_string())? = None;
-    Ok(result)
-}
-
-#[tauri::command]
-pub fn load_bundled_demo(
-    state: tauri::State<'_, AppState>,
-) -> Result<crate::dto::ClientStateDto, String> {
-    let mut service = state.service.lock().map_err(|error| error.to_string())?;
-    service.load_bundled_demo();
-    let result = service.state();
-    drop(service);
-    *state.watcher.lock().map_err(|error| error.to_string())? = None;
-    Ok(result)
 }
 
 #[tauri::command]

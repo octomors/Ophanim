@@ -11,7 +11,7 @@ use crate::{
         OverviewDto, folder_color,
     },
     infra::{
-        ndjson_reader::{parse_text, read_file},
+        ndjson_reader::read_file,
         settings_store::{self, FolderSetting, Settings},
     },
 };
@@ -32,8 +32,6 @@ struct CachedFile {
 pub struct LogService {
     root: Option<PathBuf>,
     files: BTreeMap<PathBuf, CachedFile>,
-    imported_events: Vec<Event>,
-    imported_bad_lines: usize,
     built: BuiltData,
     prepared: PreparedData,
     folder_daily: BTreeMap<u64, BTreeMap<String, AppDayAggregate>>,
@@ -55,8 +53,6 @@ impl LogService {
         Self {
             root: None,
             files: BTreeMap::new(),
-            imported_events: Vec::new(),
-            imported_bad_lines: 0,
             built: BuiltData::default(),
             prepared: PreparedData::default(),
             folder_daily: BTreeMap::new(),
@@ -82,8 +78,6 @@ impl LogService {
         if self.root.as_deref() != Some(root) {
             self.root = Some(root.to_path_buf());
             self.files.clear();
-            self.imported_events.clear();
-            self.imported_bad_lines = 0;
         }
         let entries = fs::read_dir(root).map_err(|error| error.to_string())?;
         let mut found = BTreeSet::new();
@@ -148,43 +142,6 @@ impl LogService {
             },
         );
         Ok(true)
-    }
-
-    pub fn load_files(&mut self, files: Vec<(String, String)>) {
-        self.root = None;
-        self.files.clear();
-        self.imported_events.clear();
-        self.imported_bad_lines = 0;
-        for (_, text) in files {
-            let result = parse_text(&text);
-            self.imported_events.extend(result.events);
-            self.imported_bad_lines += result.bad_lines;
-        }
-        self.rebuild();
-        self.load_error = None;
-    }
-
-    pub fn load_file_paths(&mut self, paths: Vec<PathBuf>) -> Result<(), String> {
-        self.root = None;
-        self.files.clear();
-        self.imported_events.clear();
-        self.imported_bad_lines = 0;
-        for path in paths {
-            if is_ndjson(&path) {
-                self.update_cached_file(&path)?;
-            }
-        }
-        self.rebuild();
-        self.load_error = None;
-        Ok(())
-    }
-
-    pub fn load_demo(&mut self, text: &str) {
-        self.load_files(vec![("demo.ndjson".into(), text.into())]);
-    }
-
-    pub fn load_bundled_demo(&mut self) {
-        self.load_demo(include_str!("../../../Docs/ui/fixtures/demo.ndjson"));
     }
 
     pub fn set_app_visibility(&mut self, exe: &str, show: bool) -> Result<(), String> {
@@ -409,21 +366,15 @@ impl LogService {
     }
 
     fn total_bad_lines(&self) -> usize {
-        self.imported_bad_lines
-            + self
-                .files
-                .values()
-                .map(|file| file.bad_lines)
-                .sum::<usize>()
+        self.files.values().map(|file| file.bad_lines).sum()
     }
 
     fn rebuild(&mut self) {
-        let mut events = self.imported_events.clone();
-        events.extend(
-            self.files
-                .values()
-                .flat_map(|file| file.events.iter().cloned()),
-        );
+        let events = self
+            .files
+            .values()
+            .flat_map(|file| file.events.iter().cloned())
+            .collect();
         self.built = build(events);
         self.prepared = prepare(&self.built.days, &self.built.apps);
         self.prepare_folders();

@@ -36,7 +36,6 @@ pub fn run() {
         .and_then(|root| infra::watcher::watch_folder(root, service.clone()).ok());
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
             service,
             watcher: Mutex::new(watcher),
@@ -47,11 +46,6 @@ pub fn run() {
             commands::get_overview,
             commands::get_day_data,
             commands::get_app_segments,
-            commands::load_folder,
-            commands::load_files,
-            commands::load_file_paths,
-            commands::load_demo,
-            commands::load_bundled_demo,
             commands::set_app_visibility,
             commands::set_apps_visibility,
             commands::set_folder,

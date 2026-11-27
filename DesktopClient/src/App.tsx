@@ -1,15 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  chooseLogFiles,
-  chooseLogFolder,
   getAppSegments,
   getDayData,
   getOverview,
   getState,
-  loadDemo,
-  loadFilePaths,
-  loadFiles,
-  loadFolder,
   saveFolders,
   setAppVisibility,
   setAppsVisibility,
@@ -100,11 +94,6 @@ export default function App() {
     setData(next);
   }, [setData]);
 
-  const updateData = useCallback((next: ClientStateDto) => {
-    setLoadedData(next);
-    setCachedHeatmap(null);
-    setLoadedAppSegments(null);
-  }, [setLoadedData]);
   const folderMembershipKey = useMemo(
     () => data ? JSON.stringify(data.folders.map(({ id, items }) => [id, items])) : "",
     [data?.folders],
@@ -243,40 +232,6 @@ export default function App() {
 
   const setError = (reason: unknown, prefix: string) =>
     patch({ error: `${prefix}: ${errorText(reason)}` });
-
-  const chooseFolder = async () => {
-    try {
-      const path = await chooseLogFolder();
-      if (path) await updateData(await loadFolder(path));
-    } catch (reason) {
-      setError(reason, "Could not load the selected folder");
-    }
-  };
-  const chooseFiles = async () => {
-    try {
-      const paths = await chooseLogFiles();
-      if (paths?.length) await updateData(await loadFilePaths(paths));
-    } catch (reason) {
-      setError(reason, "Could not load the selected files");
-    }
-  };
-  const loadSample = async () => {
-    try {
-      await updateData(await loadDemo());
-    } catch (reason) {
-      setError(reason, "Could not load demo data");
-    }
-  };
-  const importDroppedFiles = async (files: FileList | File[]) => {
-    const accepted = Array.from(files).filter((file) => /\.(ndjson|jsonl|json|txt|log)$/i.test(file.name));
-    if (!accepted.length) return;
-    try {
-      const texts = await Promise.all(accepted.map(async (file) => [file.name, await file.text()] as [string, string]));
-      await updateData(await loadFiles(texts));
-    } catch (reason) {
-      setError(reason, "Could not load dropped files");
-    }
-  };
 
   const openDay = useCallback((date: string) => {
     patch({ screen: "day", day: date, error: null });
@@ -488,24 +443,8 @@ export default function App() {
       onPointerUp={finishPointerDrag}
       onPointerCancel={cancelPointerDrag}
       onClickCapture={onClickCapture}
-      onDragOver={(event) => {
-        if (event.dataTransfer.files.length) event.preventDefault();
-      }}
-      onDrop={(event) => {
-        if (!event.dataTransfer.files.length) return;
-        event.preventDefault();
-        void importDroppedFiles(event.dataTransfer.files);
-      }}
     >
-      <header className={styles.header}>
-        <strong className={styles.headerTitle}>Ophanim</strong>
-        <span className={styles.spacer} />
-        {data?.bad_lines ? <span className={styles.muted}>Skipped bad lines: {data.bad_lines}</span> : null}
-        <button type="button" onClick={() => void chooseFolder()}>Log folder</button>
-        <button type="button" onClick={() => void chooseFiles()}>Files</button>
-        <button type="button" onClick={() => void loadSample()}>Demo</button>
-      </header>
-      <div className={`${styles.layout} ${screen === "app" ? "" : ""}`}>
+      <div className={styles.layout}>
         {data && (
           <Sidebar
             data={data}
@@ -534,17 +473,16 @@ export default function App() {
         )}
         <main className={styles.mainContent}>
           {error && <div className={styles.error} role="alert">{error}</div>}
+          {data && data.bad_lines > 0 && (
+            <div className={styles.muted}>Skipped bad lines: {data.bad_lines}</div>
+          )}
           {!data?.days.length ? (
             <section className={styles.empty}>
               <h2>Connect your logs</h2>
               <p className={styles.muted}>
-                Pick the DayLogs folder (%AppData%\Ophanim\DayLogs) or NDJSON files.
+                DayLogs are loaded automatically from %AppData%\Ophanim\DayLogs.
                 Data is read locally and never uploaded.
               </p>
-              <button type="button" onClick={() => void chooseFolder()}>Choose folder</button>
-              <button type="button" onClick={() => void chooseFiles()}>Choose files</button>
-              <button type="button" onClick={() => void loadSample()}>Demo data</button>
-              <p className={styles.muted}>You can also drop files here.</p>
             </section>
           ) : screen === "day" ? (
             <DayScreen
@@ -675,14 +613,16 @@ const OverviewScreen = memo(function OverviewScreen({
           <small>Focus switches</small>
           <b>{focusSwitches}</b>
         </div>
-        <div className={styles.tile}>
+        <div className={`${styles.tile} ${styles.daemonTile}`}>
           <small>Daemon</small>
-          <b className={data.last_event ? "daemonOnline" : styles.muted}>●</b>
-          <span className={styles.muted}>
-            {data.last_event
-              ? `last event ${formatDate(data.last_event.slice(0, 10))} ${data.last_event.slice(11, 16)}`
-              : "no events"}
-          </span>
+          <div className={styles.daemonStatus}>
+            <b className={data.last_event ? "daemonOnline" : styles.muted}>●</b>
+            <span className={styles.muted}>
+              {data.last_event
+                ? `last event ${formatDate(data.last_event.slice(0, 10))} ${data.last_event.slice(11, 16)}`
+                : "no events"}
+            </span>
+          </div>
         </div>
       </div>
       <section className={`${styles.card} ${styles.chartCard}`}>

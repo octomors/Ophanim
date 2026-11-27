@@ -8,26 +8,6 @@
   color: var(--ink);
 }
 
-.header {
-  flex: none;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-}
-
-.headerTitle {
-  font-weight: 600;
-}
-
-.spacer {
-  flex: 1;
-}
-
-.header button,
 .sidebar button,
 .sidebar select,
 .sidebar input[type="search"],
@@ -44,7 +24,6 @@
   font: inherit;
 }
 
-.header button:hover,
 .sidebar button:hover,
 .appScreen button:hover,
 .mainContent button:hover {
@@ -176,9 +155,7 @@
 
 .folderIcon {
   flex: none;
-  width: 14px;
-  font-size: 14px;
-  line-height: 12px;
+  display: block;
 }
 
 .chevron {
@@ -249,6 +226,29 @@
   display: block;
   font-size: 18px;
   font-weight: 600;
+}
+
+.daemonStatus {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.daemonTile {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+.daemonStatus b {
+  flex: none;
+}
+
+.daemonStatus span {
+  overflow: hidden;
+  font-size: 10px;
+  text-overflow: ellipsis;
 }
 
 .tile select {

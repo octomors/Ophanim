@@ -27,6 +27,7 @@ pub fn read_file(path: &Path) -> std::io::Result<ReadResult> {
     Ok(result)
 }
 
+#[cfg(test)]
 pub fn parse_text(text: &str) -> ReadResult {
     let mut result = ReadResult::default();
     for line in text.lines() {
